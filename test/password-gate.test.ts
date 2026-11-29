@@ -92,6 +92,7 @@ describe("password gate", { concurrency: 1 }, () => {
     assert.equal(gateDecision({ pathname: "/", method: "GET", signedIn: false, passwordSet: true }), "login");
     assert.equal(gateDecision({ pathname: "/onboarding", method: "GET", signedIn: false, passwordSet: true }), "login");
     assert.equal(gateDecision({ pathname: "/api/v1/snapshot", method: "GET", signedIn: false, passwordSet: true }), "unauthorized");
+    assert.equal(gateDecision({ pathname: "/api/v1", method: "GET", signedIn: false, passwordSet: true }), "next");
     assert.equal(gateDecision({ pathname: "/login", method: "POST", signedIn: false, passwordSet: true }), "next");
     assert.equal(gateDecision({ pathname: "/icon", method: "GET", signedIn: false, passwordSet: false }), "next");
     assert.equal(gateDecision({ pathname: "/api/v1/session", method: "POST", signedIn: false, passwordSet: false }), "next");
