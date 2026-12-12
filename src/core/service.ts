@@ -5,7 +5,16 @@ import * as store from "./db";
 import { SpendableError, scrubSecrets } from "./errors";
 import { parseImport } from "./import";
 import { parseYnab, type YnabCharge } from "./ynab";
-import { decimalToCents } from "./money";
+import { decimalToCents, formatMoney } from "./money";
+import {
+  defaultNotifyConfig,
+  deliverNotify,
+  notifyIsDue,
+  parseNotifyConfig,
+  renderNotifyTemplate,
+  validateNotifyPatch,
+  type NotifyConfig,
+} from "./notify";
 import { hashPassword, passwordMatches } from "./password";
 import { unzipDatabase, zipDatabase } from "./zip";
 import {
@@ -677,9 +686,97 @@ export function saveSyncSchedule(patch: { on?: boolean; everyHours?: number; at?
   return readSyncSchedule();
 }
 
+export function getNotifyConfig(): NotifyConfig {
+  ready();
+  return parseNotifyConfig(store.getMeta("notify_config"));
+}
+
+export function saveNotifyConfig(patch: {
+  on?: boolean;
+  everyHours?: number;
+  at?: string;
+  template?: string;
+  lastSentAt?: string | null;
+  ntfy?: { on?: boolean; server?: string; topic?: string; token?: string };
+  discord?: { on?: boolean; webhookUrl?: string };
+}): NotifyConfig {
+  ready();
+  const current = getNotifyConfig();
+  const next: NotifyConfig = {
+    on: patch.on ?? current.on,
+    everyHours: patch.everyHours ?? current.everyHours,
+    at: patch.at ?? current.at,
+    template: patch.template ?? current.template,
+    lastSentAt: patch.lastSentAt !== undefined ? patch.lastSentAt : current.lastSentAt,
+    ntfy: {
+      on: patch.ntfy?.on ?? current.ntfy.on,
+      server: patch.ntfy?.server ?? current.ntfy.server,
+      topic: patch.ntfy?.topic ?? current.ntfy.topic,
+      token: patch.ntfy?.token ?? current.ntfy.token,
+    },
+    discord: {
+      on: patch.discord?.on ?? current.discord.on,
+      webhookUrl: patch.discord?.webhookUrl ?? current.discord.webhookUrl,
+    },
+  };
+  if (typeof next.template === "string") next.template = next.template.slice(0, 2000);
+  validateNotifyPatch(next);
+  store.setMeta("notify_config", JSON.stringify(next));
+  return next;
+}
+
+export function buildNotifyValues(snapshot = getSnapshot()): Record<string, string> {
+  ready();
+  const settings = getSettings();
+  const hidden = amountsHidden();
+  const money = (cents: number) => formatMoney(cents, snapshot.currency, hidden, settings);
+  const bankCents = snapshot.deposits.reduce((sum, account) => sum + account.ledgerCents, 0);
+  const upcoming = snapshot.receipt.lines.find((line) => line.kind === "sub" && line.when);
+  const recent = snapshot.recent
+    .slice(0, 3)
+    .map((txn) => `${txn.description} ${money(txn.amountCents)}`)
+    .join("; ");
+  return {
+    spendable_amount: money(snapshot.spendableCents),
+    current_balance: money(bankCents),
+    upcoming_bill: upcoming ? `${upcoming.label} ${money(Math.abs(upcoming.cents))}` : "none",
+    recent_transactions: recent || "none",
+    days_until_payday: String(snapshot.daysUntilPayday),
+    next_payday: snapshot.nextPayday,
+    month_gap: money(snapshot.monthGapCents),
+    buffer: money(settings.bufferCents),
+  };
+}
+
+export function previewNotify(template?: string): string {
+  ready();
+  const config = getNotifyConfig();
+  return renderNotifyTemplate(template ?? config.template, buildNotifyValues());
+}
+
+export async function sendNotify(options?: { force?: boolean; fetchImpl?: typeof fetch }): Promise<{
+  sent: { ntfy: boolean; discord: boolean };
+  body: string;
+  skipped?: boolean;
+}> {
+  ready();
+  const config = getNotifyConfig();
+  if (!options?.force && !notifyIsDue(config)) {
+    return { sent: { ntfy: false, discord: false }, body: "", skipped: true };
+  }
+  validateNotifyPatch(config);
+  const body = renderNotifyTemplate(config.template, buildNotifyValues());
+  const sent = await deliverNotify(config, body, options?.fetchImpl ?? fetch);
+  const next = { ...config, lastSentAt: new Date().toISOString() };
+  store.setMeta("notify_config", JSON.stringify(next));
+  return { sent, body };
+}
+
 export function syncIsStale(syncedAt: string | null, now = Date.now()): boolean {
   return syncIsDue(syncedAt, { on: true, everyHours: SYNC_INTERVAL_MS / 3_600_000, at: "" }, now);
 }
+
+export { defaultNotifyConfig, notifyIsDue, type NotifyConfig };
 
 export function listRules(): CategoryRule[] {
   ready();

@@ -1,4 +1,4 @@
-import { addFilter, batchCharges, dropFilter, forgetFilter, keepFilter, saveSettings, undoTransaction } from "../actions";
+import { addFilter, batchCharges, dropFilter, forgetFilter, keepFilter, undoTransaction } from "../actions";
 import { ChargeEdit } from "@/components/charge-edit";
 import { MenuSelect } from "@/components/menu-select";
 import { PendingNote } from "@/components/pending-note";
@@ -356,86 +356,6 @@ export default async function HomePage({
             <i className="swatch last" /> Last cycle
           </span>
         </p>
-      </section>
-
-      <section className="section">
-        <h2>Payday and buffer</h2>
-        <form action={saveSettings} className="stack">
-          <div className="row">
-            <label>
-              How often you get paid
-              <MenuSelect
-                name="frequency"
-                defaultValue={settings.paydayFrequency}
-                label="How often you get paid"
-                options={[
-                  ["weekly", "Weekly"],
-                  ["biweekly", "Every two weeks"],
-                  ["monthly", "Monthly"],
-                  ["days", "Days of the month"],
-                ]}
-              />
-            </label>
-            <label>
-              A payday you remember
-              <input type="date" name="anchor" defaultValue={settings.paydayAnchor} required />
-            </label>
-            <label>
-              Days
-              <input name="days" defaultValue={(settings.paydayDays ?? []).join(", ")} placeholder="15, 25" maxLength={40} />
-            </label>
-            <label>
-              Buffer
-              <input name="buffer" inputMode="decimal" defaultValue={(settings.bufferCents / 100).toFixed(2)} />
-            </label>
-          </div>
-          <h2>Figures</h2>
-          <div className="row">
-            <label>
-              Date
-              <MenuSelect
-                name="date"
-                defaultValue={settings.date}
-                label="Date"
-                options={[
-                  ["mdy", "Oct 28"],
-                  ["dmy", "28 Oct"],
-                  ["ymd", "2026-10-28"],
-                ]}
-              />
-            </label>
-            <label>
-              Number
-              <MenuSelect
-                name="number"
-                defaultValue={settings.number}
-                label="Number"
-                options={[
-                  ["us", "1,234.56"],
-                  ["eu", "1.234,56"],
-                ]}
-              />
-            </label>
-            <label>
-              Week
-              <MenuSelect
-                name="week"
-                defaultValue={String(settings.weekStart)}
-                label="Week"
-                options={[
-                  ["0", "Sunday"],
-                  ["1", "Monday"],
-                ]}
-              />
-            </label>
-            <label className="check">
-              <input type="checkbox" name="cents" value="1" defaultChecked={!settings.hideCents} />
-              Cents
-            </label>
-          </div>
-          <PendingNote>Updating the answer.</PendingNote>
-          <SubmitButton pending="Updating…">Update the answer</SubmitButton>
-        </form>
       </section>
     </>
   );
