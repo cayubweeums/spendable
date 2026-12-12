@@ -22,6 +22,8 @@ import { PATCH as patchPayee } from "../v1/payees/[name]/route";
 import { GET as getRules, PUT as putRules, POST as postRule } from "../v1/rules/route";
 import { DELETE as deleteRule } from "../v1/rules/[id]/route";
 import { GET as getSettings, PATCH as patchSettings } from "../v1/settings/route";
+import { GET as getNotifications, PATCH as patchNotifications } from "../v1/notifications/route";
+import { POST as postNotifySend } from "../v1/notifications/send/route";
 import { DELETE as deleteConnection, GET as getConnection, PATCH as patchConnection, POST as postConnection } from "../v1/connection/route";
 import { POST as postSync } from "../v1/sync/route";
 import { POST as postSyncReset } from "../v1/sync/reset/route";
@@ -74,6 +76,9 @@ export const mcpHandlers = {
   "DELETE /api/v1/rules/:id": deleteRule,
   "GET /api/v1/settings": getSettings,
   "PATCH /api/v1/settings": patchSettings,
+  "GET /api/v1/notifications": getNotifications,
+  "PATCH /api/v1/notifications": patchNotifications,
+  "POST /api/v1/notifications/send": postNotifySend,
   "GET /api/v1/connection": getConnection,
   "POST /api/v1/connection": postConnection,
   "PATCH /api/v1/connection": patchConnection,

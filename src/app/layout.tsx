@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { Atkinson_Hyperlegible, Fraunces, IBM_Plex_Mono } from "next/font/google";
 import { signOut } from "./actions";
 import { signedIn } from "./auth";
+import { AutoNotify } from "@/components/auto-notify";
 import { AutoSync } from "@/components/auto-sync";
 import { Nav } from "@/components/nav";
 import { SubmitButton } from "@/components/submit-button";
 import { SyncForm } from "@/components/sync-form";
 import { HideToggle } from "@/components/hide-toggle";
-import { amountsHidden, connectionStatus, needsOnboarding, passwordIsSet } from "@/core/service";
+import { amountsHidden, connectionStatus, getNotifyConfig, needsOnboarding, passwordIsSet } from "@/core/service";
 import "./globals.css";
 
 const display = Fraunces({
@@ -43,7 +44,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const authed = await signedIn();
   const onboarding = authed && needsOnboarding();
   const status = authed ? connectionStatus() : null;
+  const notify = authed && !onboarding ? getNotifyConfig() : null;
   const autoSync = status != null && !onboarding && status.connected && !status.demo && status.sync.on;
+  const autoNotify = notify != null && notify.on && (notify.ntfy.on || notify.discord.on);
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body>
@@ -76,6 +79,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           {autoSync ? (
             <AutoSync syncedAt={status.syncedAt} everyHours={status.sync.everyHours} at={status.sync.at} />
           ) : null}
+          {autoNotify && notify ? <AutoNotify config={notify} /> : null}
           {children}
         </main>
       </body>

@@ -48,7 +48,9 @@ import {
   restoreDemo,
   saveDisplay,
   saveNamedFilter,
+  saveNotifyConfig,
   saveRules as writeRules,
+  sendNotify,
   setAmountsHidden,
   setLearnRules,
   saveSyncSchedule,
@@ -689,8 +691,47 @@ export async function saveSettings(formData: FormData) {
       bufferCents: bufferRaw === "" ? 0 : Math.max(0, dollarsToCents(bufferRaw, "Buffer")),
     });
   } catch (error) {
-    await bail("/", error);
+    await bail("/settings", error);
   }
   refresh();
-  redirect("/?notice=saved");
+  redirect("/settings?notice=saved");
+}
+
+export async function saveNotifications(formData: FormData) {
+  await requirePage();
+  try {
+    const on = formData.get("notifyOn") === "1";
+    const atRaw = String(formData.get("notifyAt") ?? "").trim();
+    saveNotifyConfig({
+      on,
+      everyHours: on ? Number(formData.get("notifyEvery") ?? "24") : undefined,
+      at: on ? atRaw : undefined,
+      template: String(formData.get("template") ?? ""),
+      ntfy: {
+        on: formData.get("ntfyOn") === "1",
+        server: String(formData.get("ntfyServer") ?? ""),
+        topic: String(formData.get("ntfyTopic") ?? ""),
+        token: String(formData.get("ntfyToken") ?? ""),
+      },
+      discord: {
+        on: formData.get("discordOn") === "1",
+        webhookUrl: String(formData.get("discordWebhook") ?? ""),
+      },
+    });
+  } catch (error) {
+    await bail("/settings", error);
+  }
+  refresh();
+  redirect("/settings?notice=saved");
+}
+
+export async function sendNotifyNow() {
+  await requirePage();
+  try {
+    await sendNotify({ force: true });
+  } catch (error) {
+    await bail("/settings", error);
+  }
+  refresh();
+  redirect("/settings?notice=sent");
 }

@@ -14,6 +14,7 @@ const links = [
   ["/bills", "Bills"],
   ["/reports", "Reports"],
   ["/bank", "Bank"],
+  ["/settings", "Settings"],
 ] as const;
 
 function pageLinks(path: string) {

@@ -721,6 +721,62 @@ button.quiet, .button.quiet {
 input[type="checkbox"] { width: 1rem; height: 1rem; margin: 0 0.45rem 0 0; padding: 0; border: 0; vertical-align: -0.1rem; }
 .check input { width: 1rem; height: 1rem; margin: 0; }
 
+.settings-group {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.settings-group h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 520;
+  font-size: 1.25rem;
+}
+
+.row > .grow { flex: 1 1 18rem; min-width: 0; }
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+button.chip {
+  margin: 0;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-family: var(--font-figures);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+button.chip:hover,
+button.chip:focus-visible {
+  color: var(--ink);
+  border-color: var(--forest);
+}
+
+button.chip:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+}
+
+.notify-preview {
+  margin: 0;
+  padding: 0.85rem 0 0;
+  border-top: 1px solid var(--rule);
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.notify-preview .kicker {
+  display: block;
+}
+
 .actions { margin-top: 1.4rem; }
 
 .toasts {
